@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RutaClara — Movilidad Urbana Accesible</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a href="#main-app" class="skip-link">Saltar al contenido principal</a>
+
+  <!-- Barra superior (30% Azul) -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge" aria-hidden="true"></span>
+      <h1>RutaClara</h1>
+    </div>
+
+    <div class="topbar-controls">
+      <button id="btn-illuminate" class="btn-topbar" type="button" aria-pressed="false" aria-label="Iluminar pantalla para mejor lectura">
+        ☀ Iluminar
+      </button>
+
+      <div class="menu-container">
+        <button id="btn-hamburger" class="btn-hamburger" type="button" aria-expanded="false" aria-controls="main-menu" aria-label="Menú principal">
+          <span aria-hidden="true">☰</span>
+        </button>
+        <nav id="main-menu" class="dropdown-menu" aria-label="Modos de viaje" hidden>
+          <button type="button" class="menu-option active" data-mode="citizen">🚌 Transporte y calles</button>
+          <button type="button" class="menu-option" data-mode="cyclist">🚲 Ciclistas</button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-app" class="app-shell">
+    <!-- Mapa esquemático interactivo -->
+    <section class="map-viewport" aria-label="Mapa de calles, estaciones y ciclovías">
+      <div id="live-status" class="status-chip" role="status" aria-live="polite">
+        Ruta activa: Plaza Central → Estación Norte
+      </div>
+
+      <svg id="urban-map" viewBox="0 0 420 560" role="img" aria-label="Plano urbano con calles, esquinas, ciclovía y paradas">
+        <rect width="420" height="560" class="map-canvas"/>
+        <!-- Manzanas minimalistas -->
+        <rect x="24" y="90" width="110" height="120" rx="10" class="map-block"/>
+        <rect x="164" y="90" width="110" height="120" rx="10" class="map-block"/>
+        <rect x="304" y="90" width="92" height="120" rx="10" class="map-block"/>
+        <rect x="24" y="245" width="110" height="130" rx="10" class="map-block"/>
+        <rect x="164" y="245" width="110" height="130" rx="10" class="map-block"/>
+        <rect x="304" y="245" width="92" height="130" rx="10" class="map-block"/>
+
+        <!-- Red vial y corredores -->
+        <g class="map-roads">
+          <line x1="0" y1="228" x2="420" y2="228"/>
+          <line x1="0" y1="392" x2="420" y2="392"/>
+          <line x1="149" y1="60" x2="149" y2="520"/>
+          <line x1="289" y1="60" x2="289" y2="520"/>
+        </g>
+
+        <!-- Ciclovía dedicada -->
+        <path d="M 149 392 L 149 228 L 289 228 L 289 115" class="map-bikelane"/>
+
+        <!-- Ruta seleccionada -->
+        <path id="selected-route-line" d="M 149 392 L 289 392 L 289 115" class="map-active-route"/>
+
+        <!-- Nombres de calles y esquinas -->
+        <text x="16" y="220" class="map-street-label">Corredor Peatonal Central</text>
+        <text x="16" y="384" class="map-street-label">Av. El Sol</text>
+        <text x="296" y="155" class="map-street-label">Av. Los Cedros</text>
+
+        <!-- Marcadores de Origen, Esquina clave y Destino -->
+        <circle id="pin-origin" cx="149" cy="392" r="10" class="pin-origin"/>
+        <circle id="pin-corner" cx="289" cy="392" r="7" class="pin-corner"/>
+        <circle id="pin-dest" cx="289" cy="115" r="10" class="pin-dest"/>
+      </svg>
+    </section>
+
+    <!-- PANTALLA PRINCIPAL: Ciudadano común + Accesibilidad -->
+    <section id="citizen-view" class="floating-search" aria-label="Buscador de origen y destino">
+      <form id="citizen-form" class="card-surface" novalidate>
+        <div class="field-group">
+          <label for="input-origin">De dónde sales</label>
+          <input id="input-origin" list="urban-places" type="text" value="Plaza Central" placeholder="Ej: Plaza Central" required>
+        </div>
+
+        <div class="field-group">
+          <label for="input-dest">A dónde vas</label>
+          <input id="input-dest" list="urban-places" type="text" value="Estación Norte" placeholder="Ej: Estación Norte" required>
+        </div>
+
+        <datalist id="urban-places">
+          <option value="Plaza Central"></option>
+          <option value="Estación Norte"></option>
+          <option value="Mercado Vecinal"></option>
+          <option value="Parque del Lago"></option>
+        </datalist>
+
+        <p id="citizen-error" class="alert-error" role="alert" hidden></p>
+
+        <div class="button-row">
+          <button type="button" id="btn-swap-places" class="btn-outline" aria-label="Intercambiar origen y destino">⇅ Cambiar</button>
+          <button type="submit" class="btn-secondary-blue">Ver rutas</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- PANTALLA SECUNDARIA (Menú Hamburguesa): Ciclistas / Deportistas -->
+    <section id="cyclist-view" class="cyclist-drawer" aria-label="Rutas deportivas para ciclistas y caminantes" hidden>
+      <div class="section-head">
+        <h2>Rutas Deportivas</h2>
+        <button type="button" id="btn-exit-cyclist" class="btn-outline">← Volver</button>
+      </div>
+
+      <form id="sport-search-form" class="sport-filter">
+        <label for="sport-zone" class="sr-only">Buscar zona deportiva</label>
+        <input id="sport-zone" type="search" placeholder="Filtrar por parque, ciclovía o avenida...">
+      </form>
+
+      <div class="segmented-control" role="group" aria-label="Tipo de actividad">
+        <button type="button" class="seg-btn active" data-activity="bici" aria-pressed="true">🚲 Bicicleta</button>
+        <button type="button" class="seg-btn" data-activity="caminata" aria-pressed="false">🚶 Caminata</button>
+      </div>
+
+      <div id="sport-cards" class="cards-list"></div>
+    </section>
+
+    <!-- ASISTENTE DE VOZ PASO A PASO -->
+    <aside id="voice-panel" class="voice-card" aria-label="Guía de voz calle por calle" hidden>
+      <div class="voice-top">
+        <strong>🔊 Guía paso a paso</strong>
+        <span id="voice-counter">Paso 1 de 3</span>
+      </div>
+      <p id="voice-step-text" class="voice-step-copy" aria-live="assertive"></p>
+      <div class="voice-actions">
+        <button type="button" id="btn-voice-prev" class="btn-outline">◀ Atrás</button>
+        <button type="button" id="btn-voice-pause" class="btn-accent-yellow">⏸ Pausar</button>
+        <button type="button" id="btn-voice-next" class="btn-outline">Siguiente ▶</button>
+        <button type="button" id="btn-voice-stop" class="btn-outline" aria-label="Cerrar asistente de voz">✕ Cerrar</button>
+      </div>
+    </aside>
+
+    <!-- ELEMENTO PLEGABLE INFERIOR (Bottom Sheet estilo Google Maps) -->
+    <section id="bottom-sheet" class="bottom-sheet" aria-label="Rutas disponibles y horarios">
+      <button id="btn-sheet-toggle" class="sheet-grabber" type="button" aria-expanded="true" aria-controls="sheet-body">
+        <span class="grabber-pill" aria-hidden="true"></span>
+        <span id="sheet-label">Plegar información</span>
+      </button>
+
+      <div id="sheet-body" class="sheet-body">
+        <div class="sheet-header">
+          <h2>Rutas recomendadas</h2>
+          <button type="button" id="btn-start-voice" class="btn-accent-yellow">
+            🔊 Escuchar mi ruta
+          </button>
+        </div>
+        <div id="daily-routes-list" class="cards-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

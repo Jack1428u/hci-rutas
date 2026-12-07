@@ -1,0 +1,331 @@
+/* Regla 60 / 30 / 10 con contraste accesible >= 4.5:1 */
+:root {
+  --color-60-white: #FFFFFF;      /* 60% Dominante: Blanco */
+  --color-60-soft: #F5F8FC;
+  --color-30-blue: #0B4F8A;       /* 30% Secundario: Azul (8.4:1 sobre blanco) */
+  --color-30-blue-dark: #073660;
+  --color-10-yellow: #C68400;     /* 10% Acento: Amarillo oscuro (7.4:1 con texto oscuro) */
+  --color-10-yellow-dark: #7A5000;/* 7.1:1 sobre blanco para bordes/foco */
+  --text-primary: #111827;
+  --text-secondary: #374151;
+  --border-subtle: #CBD5E1;
+  --radius-lg: 16px;
+  --radius-md: 10px;
+  --shadow-soft: 0 8px 24px rgba(7, 54, 96, 0.14);
+}
+
+/* Modo Iluminar Pantalla (adultos mayores / baja visión / exterior) */
+body.screen-illuminated {
+  --color-60-soft: #FFFFFF;
+  --text-primary: #000000;
+  --border-subtle: #0B4F8A;
+  font-size: 1.125rem;
+  filter: brightness(1.07) contrast(1.06);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--color-60-white);
+  color: var(--text-primary);
+  line-height: 1.45;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-10-yellow-dark);
+  outline-offset: 2px;
+}
+
+.sr-only, .skip-link {
+  position: absolute;
+  left: -9999px;
+}
+.skip-link:focus {
+  left: 10px;
+  top: 10px;
+  z-index: 200;
+  background: var(--color-30-blue);
+  color: var(--color-60-white);
+  padding: 0.6rem 1rem;
+  border-radius: 8px;
+}
+
+/* Cabecera móvil (30% Azul) */
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--color-30-blue);
+  color: var(--color-60-white);
+  padding: 0.7rem 1rem;
+  position: sticky;
+  top: 0;
+  z-index: 60;
+}
+
+.brand { display: flex; align-items: center; gap: 0.5rem; }
+.brand h1 { margin: 0; font-size: 1.15rem; letter-spacing: -0.01em; }
+.brand-badge {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--color-10-yellow);
+  border: 2px solid var(--color-60-white);
+}
+
+.topbar-controls { display: flex; align-items: center; gap: 0.5rem; }
+
+.btn-topbar, .btn-hamburger {
+  min-height: 44px;
+  min-width: 44px;
+  background: var(--color-30-blue-dark);
+  color: var(--color-60-white);
+  border: 2px solid var(--color-60-white);
+  border-radius: var(--radius-md);
+  padding: 0.45rem 0.75rem;
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+.btn-topbar[aria-pressed="true"] {
+  background: var(--color-10-yellow);
+  color: var(--text-primary);
+  border-color: var(--text-primary);
+}
+
+/* Menú hamburguesa superior derecho */
+.menu-container { position: relative; }
+.dropdown-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  min-width: 210px;
+  background: var(--color-60-white);
+  border: 2px solid var(--color-30-blue);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-soft);
+  padding: 0.35rem;
+  z-index: 90;
+}
+.menu-option {
+  width: 100%;
+  min-height: 44px;
+  text-align: left;
+  background: transparent;
+  color: var(--text-primary);
+  border: none;
+  border-radius: 8px;
+  padding: 0.65rem 0.8rem;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.menu-option:hover, .menu-option.active {
+  background: var(--color-30-blue);
+  color: var(--color-60-white);
+}
+
+/* Contenedor móvil-first */
+.app-shell {
+  position: relative;
+  min-height: calc(100dvh - 60px);
+  background: var(--color-60-soft);
+  overflow-x: hidden;
+}
+
+/* Mapa */
+.map-viewport { position: relative; width: 100%; height: 64dvh; min-height: 360px; }
+#urban-map { width: 100%; height: 100%; display: block; }
+.map-canvas { fill: #FFFFFF; }
+.map-block { fill: #F1F5F9; stroke: #E2E8F0; stroke-width: 1.5; }
+.map-roads line { stroke: #CBD5E1; stroke-width: 12; stroke-linecap: round; }
+.map-bikelane { fill: none; stroke: var(--color-30-blue); stroke-width: 5; stroke-dasharray: 8 6; opacity: 0.5; }
+.map-active-route { fill: none; stroke: var(--color-30-blue); stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; }
+.map-street-label { fill: var(--text-secondary); font-size: 12px; font-weight: 700; }
+.pin-origin { fill: var(--color-30-blue); stroke: #FFFFFF; stroke-width: 3; }
+.pin-corner { fill: var(--color-60-white); stroke: var(--color-30-blue); stroke-width: 3; }
+.pin-dest { fill: var(--color-10-yellow); stroke: var(--text-primary); stroke-width: 3; }
+
+.status-chip {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  right: 12px;
+  max-width: max-content;
+  background: var(--color-60-white);
+  border: 2px solid var(--color-30-blue);
+  color: var(--color-30-blue-dark);
+  border-radius: 999px;
+  padding: 0.35rem 0.85rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+  z-index: 15;
+}
+
+/* Buscador flotante estilo Google Maps */
+.floating-search {
+  position: absolute;
+  top: 52px;
+  left: 12px;
+  right: 12px;
+  max-width: 440px;
+  z-index: 25;
+}
+
+.card-surface, .cyclist-drawer {
+  background: var(--color-60-white);
+  border: 2px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 0.9rem;
+  box-shadow: var(--shadow-soft);
+}
+
+.field-group { display: flex; flex-direction: column; margin-bottom: 0.6rem; }
+.field-group label { font-size: 0.9rem; font-weight: 700; color: var(--color-30-blue-dark); margin-bottom: 0.2rem; }
+.field-group input, .sport-filter input {
+  min-height: 44px;
+  padding: 0.55rem 0.75rem;
+  border: 2px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  font-size: 1rem;
+  background: var(--color-60-white);
+  color: var(--text-primary);
+}
+
+.alert-error {
+  margin: 0.4rem 0;
+  padding: 0.5rem 0.7rem;
+  background: #FEF2F2;
+  color: #991B1B;
+  border-left: 4px solid #991B1B;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.button-row { display: flex; gap: 0.5rem; margin-top: 0.35rem; }
+
+/* Botones estandarizados */
+.btn-secondary-blue, .btn-outline, .btn-accent-yellow, .seg-btn {
+  min-height: 44px;
+  padding: 0.55rem 0.9rem;
+  border-radius: var(--radius-md);
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+  border: 2px solid transparent;
+}
+.btn-secondary-blue { flex: 1; background: var(--color-30-blue); color: var(--color-60-white); }
+.btn-secondary-blue:hover { background: var(--color-30-blue-dark); }
+.btn-outline { background: var(--color-60-white); color: var(--color-30-blue-dark); border-color: var(--color-30-blue); }
+.btn-accent-yellow { background: var(--color-10-yellow); color: var(--text-primary); border-color: var(--color-10-yellow-dark); }
+
+/* Vista Ciclistas */
+.cyclist-drawer {
+  position: relative;
+  margin: -2.5rem 12px 2rem;
+  z-index: 30;
+}
+.section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; }
+.section-head h2 { margin: 0; font-size: 1.2rem; color: var(--color-30-blue-dark); }
+.sport-filter { margin-bottom: 0.7rem; }
+.sport-filter input { width: 100%; }
+
+.segmented-control { display: flex; gap: 0.5rem; margin-bottom: 0.85rem; }
+.seg-btn { flex: 1; background: var(--color-60-soft); color: var(--text-primary); border-color: var(--border-subtle); }
+.seg-btn.active { background: var(--color-30-blue); color: var(--color-60-white); border-color: var(--color-30-blue-dark); }
+
+/* Tarjetas de ruta */
+.cards-list { display: grid; gap: 0.75rem; }
+.route-item {
+  background: var(--color-60-white);
+  border: 2px solid var(--border-subtle);
+  border-left: 6px solid var(--color-30-blue);
+  border-radius: var(--radius-md);
+  padding: 0.85rem;
+  cursor: pointer;
+}
+.route-item.is-selected { border-color: var(--color-10-yellow-dark); border-left-color: var(--color-10-yellow); }
+.route-item h3 { margin: 0 0 0.4rem; font-size: 1.05rem; color: var(--color-30-blue-dark); }
+.route-specs { display: flex; flex-wrap: wrap; gap: 0.45rem 0.9rem; font-size: 0.92rem; }
+.tag-type {
+  background: var(--color-60-soft);
+  border: 1px solid var(--color-30-blue);
+  color: var(--color-30-blue-dark);
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.82rem;
+}
+
+/* Asistente de voz flotante */
+.voice-card {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: 72px;
+  max-width: 480px;
+  margin: 0 auto;
+  background: var(--color-60-white);
+  border: 3px solid var(--color-10-yellow-dark);
+  border-radius: var(--radius-lg);
+  padding: 1rem;
+  box-shadow: var(--shadow-soft);
+  z-index: 70;
+}
+.voice-top { display: flex; justify-content: space-between; color: var(--color-30-blue-dark); font-size: 0.95rem; }
+.voice-step-copy { font-size: 1.1rem; font-weight: 700; margin: 0.6rem 0 0.9rem; }
+.voice-actions { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+
+/* Bottom Sheet plegable */
+.bottom-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-width: 540px;
+  margin: 0 auto;
+  background: var(--color-60-white);
+  border-top: 3px solid var(--color-30-blue);
+  border-radius: 18px 18px 0 0;
+  box-shadow: 0 -6px 24px rgba(7, 54, 96, 0.15);
+  z-index: 45;
+  max-height: 46dvh;
+  display: flex;
+  flex-direction: column;
+}
+.bottom-sheet.is-collapsed .sheet-body { display: none; }
+
+.sheet-grabber {
+  width: 100%;
+  min-height: 48px;
+  background: var(--color-60-white);
+  color: var(--color-30-blue-dark);
+  border: none;
+  border-radius: 18px 18px 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.grabber-pill { width: 44px; height: 5px; border-radius: 99px; background: var(--color-30-blue); }
+
+.sheet-body { padding: 0 1rem 1rem; overflow-y: auto; }
+.sheet-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+  flex-wrap: wrap;
+}
+.sheet-header h2 { margin: 0; font-size: 1.1rem; color: var(--color-30-blue-dark); }
+
+@media (min-width: 768px) {
+  .floating-search { left: 24px; top: 60px; }
+  .cyclist-drawer { max-width: 520px; margin: -4rem auto 2rem; }
+}
